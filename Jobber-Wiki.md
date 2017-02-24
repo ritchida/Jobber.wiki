@@ -1,4 +1,4 @@
-TODO: Fill out the following pages:
+TODO: Fill out the following sections:
 
 * Requirements
 * Database Design
