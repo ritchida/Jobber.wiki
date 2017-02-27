@@ -33,7 +33,7 @@ NOTE: size of UUID = 16 bytes, size of timestamp = 8 bytes
 
 ### Query: Get Job by ID
 
-The following logical table fulfills the query for get job by ID:
+The following table fulfills the query for get job by ID:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobByID.tiff)
 
@@ -72,7 +72,7 @@ with the job_id as partition key, this gives one row per partition, which give r
 
 ### Query: Get Latest N Jobs
 
-The following logical table fulfills the query for get latest N jobs:
+The following table fulfills the query for get latest N jobs:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalGetLatestNJobs.tiff)
 
@@ -80,7 +80,7 @@ The job_id column is used as a descending clustering column in the primary key o
 
 ### Query: Get Messages for Job By ID
 
-The following logical table fulfills the query for get job messages by job ID:
+The following table fulfills the query for get job messages by job ID:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobMessagesByJobID.tiff)
 
