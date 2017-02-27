@@ -14,6 +14,18 @@ Cassandra database table design is query-oriented.  The following queries are cu
 2. Get latest N jobs
 3. Get messages for job by job ID
 
+Cassandra imposes a logical limit of 2,000,000,000 on the number of values a table can have. The number of values in a table is found by the following formula:
+```
+Num Values = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
+```
+
+In Cassandra version 2.1 and higher, the recommended maximum partition size is ~300 MB.  The partition size of a given table is approximated by the following formula:
+
+```
+Num Bytes = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+```
+
+
 ### Query: Get Job by ID
 
 The following logical table fulfills the query for get job by ID:
