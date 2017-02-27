@@ -41,32 +41,40 @@ The following table fulfills the query for get job by ID:
 
 The job_id column constitutes the partition key for this table.  The ID is a timeuuid, which will uniquely identify each job, and facilitate ordering using the ID in other queries.  Thus, no other partition or clustering columns are needed in the primary key.  The remaining columns define the data that will be returned with a job when it is retrieved by its ID.
 
+```
 NumValues = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
 NumValues = numRows x (8 - 1 - 0) + 0
 NumValues = numRows x 7
+```
 
 Assuming 1 job per second on avg:
+```
 numRows/day = 60 x 60 x 24 = 86,400
 numValues/day = 86,400 x 7 = 604,800
 numValues/year = 220,752,000
 numYears = 2,000,000,000 / 220,752,000   = 9.06
+```
 
 So this table gives us approximately 9 years of jobs without purging, which we will assume to be fine.
 
 #### partition size
 
 Assuming:
+```
 avg status size 10 chars
 avg type size 50 chars
 avg tag size 10 chars, 3 tags
 avg owner size 10 chars
+```
 
+```
 Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
 Partition size = (16) + (0) + numRows(16 + 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + 8(numValues)
 (16)       + numRows(16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + 8(7 x 1 row)
 Partition size = 16 + (1 row)(240) + 56
 Partition size = 72 + 240
 Partition size = = 312  
+```
 
 with the job_id as partition key, this gives one row per partition, which give roughly 312 bytes on avg per partition (very small partition)
 
@@ -94,20 +102,25 @@ In other words, this table will contain the same number of values, and therefore
 
 Assuming the same sizes for status, type, tags, and owner:
 
+```
 Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
 Partition size = (4) + (0) + numRows(20 + sizeof 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + numRows(8)
 Partition size = (16)       + numRows((16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + (8))
 Partition size = 16 + numRows(240) + numRows(8)
 Partition size = 16 + numRows(248)   
+```
 
 if numRows/day = 86,400
+```
 Partition size = 16 + 21,427,200 bytes/day
 Partition size = 16 + 7,820,928,000 bytes/year
+```
 
+```
 7,820,928,016 bytes / 300,000,000 bytes per partition = ~26.07 buckets per year
-
 86,400 jobs per day * 365 = 31,536,000 jobs per year
 31,536,000 jobs per year / 26.5 buckets per year = 1,209,666 jobs per bucket
+```
 
 rounding to 1,000,000 jobs per bucket gives a partition size of 248,000,016 bytes (using ~31 buckets/year).
 
@@ -123,17 +136,18 @@ The job_id column is used as the partition key in this table, with the created_t
 
 #### number of values and rows
 
+```
 NumValues = numRows x (3 - 2 - 0) + 0
 NumValues = numRows x 1 = numRows
+```
 
-numRows?
 At 1 job per second on avg
+```
 numRows/day = 60 x 60 x 24 = 86,400
-
 numValues/day = 86,400
 numValues/year = 31,536,000
-
 numYears = 2,000,000,000 / 86,765 = 63.4
+```
 
 We should be good.
 
@@ -142,15 +156,20 @@ We should be good.
 ~3 MB reasonable partition physical size limit
 
 assuming:
+```
 avg message size 50 chars
+```
 
+```
 Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
 Partition size = (24) + (0) + numRows(24 + 100) + 8(numValues)
 Partition size = (24)       + numRows(124) + 8(numRows)
 Partition size = 24 + numRows(132)
+```
 
 Assuming the avg job has 10 messages, that would give:
 
+```
 24 + 1320 = 1344
-
+```
 with the job_id, message_created timestamp as partition key, 10 rows per partition on avg, which give roughly 1320 bytes on avg (very small partition)
