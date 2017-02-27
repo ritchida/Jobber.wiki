@@ -1,1 +1,4 @@
-Welcome to the Jobber wiki!
+
+## Requirements
+
+Jobber requirements can be found here (https://github.com/ritchida/Jobber/wiki/Jobber-Requirements)
