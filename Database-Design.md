@@ -37,7 +37,7 @@ The following table fulfills the query for get job by ID:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobByID.tiff)
 
-#### number of values
+#### number of values and rows
 
 The job_id column constitutes the partition key for this table.  The ID is a timeuuid, which will uniquely identify each job, and facilitate ordering using the ID in other queries.  Thus, no other partition or clustering columns are needed in the primary key.  The remaining columns define the data that will be returned with a job when it is retrieved by its ID.
 
@@ -51,9 +51,9 @@ numValues/day = 86,400 x 7 = 604,800
 numValues/year = 220,752,000
 numYears = 2,000,000,000 / 220,752,000   = 9.06
 
-So this table gives us approximately 9 years of jobs without purging, which should be fine.
+So this table gives us approximately 9 years of jobs without purging, which we will assume to be fine.
 
-#### table size
+#### partition size
 
 Assuming:
 avg status size 10 chars
@@ -61,22 +61,57 @@ avg type size 50 chars
 avg tag size 10 chars, 3 tags
 avg owner size 10 chars
 
-Table size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
-Table size = (16) + (0) + numRows(16 + 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + 8(numValues)
+Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+Partition size = (16) + (0) + numRows(16 + 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + 8(numValues)
 (16)       + numRows(16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + 8(7 x 1 row)
-Table size = 16 + (1 row)(240) + 56
-Table size = 72 + 240
-Table size = = 312  
+Partition size = 16 + (1 row)(240) + 56
+Partition size = 72 + 240
+Partition size = = 312  
 
 with the job_id as partition key, this gives one row per partition, which give roughly 312 bytes on avg per partition (very small partition)
 
 ### Query: Get Latest N Jobs
+
+Problem: A single job per partition (as in jobs_by_id) forces cross-partition query across MANY partitions.  
+
+Solution: Group together in buckets (of ? size) to facilitate querying from a single partition, and cluster by descending timeuuid to facilitate ordering in LIFO fashion. 
 
 The following table fulfills the query for get latest N jobs:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalGetLatestNJobs.tiff)
 
 The job_id column is used as a descending clustering column in the primary key of this table.  The partition key will be an integer bucket value, which is used merely to limit the size of a given partition.
+
+#### number of values and rows
+
+NumValues = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
+NumValues = numRows x (9 - 2 - 0) + 0
+NumValues = numRows x 7 
+
+In other words, this table will contain the same number of values, and therefore the same number of rows as the jobs_by_id table.
+
+#### partition size
+
+Assuming the same sizes for status, type, tags, and owner:
+
+Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+Partition size = (4) + (0) + numRows(20 + sizeof 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + numRows(8)
+Partition size = (16)       + numRows((16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + (8))
+Partition size = 16 + numRows(240) + numRows(8)
+Partition size = 16 + numRows(248)   
+
+if numRows/day = 86,400
+Partition size = 16 + 21,427,200 bytes/day
+Partition size = 16 + 7,820,928,000 bytes/year
+
+7,820,928,016 bytes / 300,000,000 bytes per partition = ~26.07 buckets per year
+
+86,400 jobs per day * 365 = 31,536,000 jobs per year
+31,536,000 jobs per year / 26.5 buckets per year = 1,209,666 jobs per bucket
+
+rounding to 1,000,000 jobs per bucket gives a partition size of 248,000,016 bytes (using ~31 buckets/year).
+
+CAVEAT: Still need to explore a legitimate scheme for application-managed bucketing.  Current implementation assumes bucket 0, this needs to be revised.
 
 ### Query: Get Messages for Job By ID
 
@@ -85,3 +120,8 @@ The following table fulfills the query for get job messages by job ID:
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobMessagesByJobID.tiff)
 
 The job_id column is used as the partition key in this table, with the created_timestamp (creation time of the message, not the job) is used as an ascending clustering column to order the messages by time of creation.  The remaining column contains an individual message's text.
+
+#### number of values
+
+#### table size
+
