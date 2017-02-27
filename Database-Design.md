@@ -29,13 +29,46 @@ Num Bytes = (partition keys) + (static columns) + numRows((cell keys) + (cell va
 
 Each partition has 1 set of partition keys, and at most one set of static columns.  Each row has a cell key and values for each cell (non-key column).  The 8(numValues) at the end of the formula corresponds to an 8-byte timestamp for each value.
 
+NOTE: size of UUID = 16 bytes, size of timestamp = 8 bytes
+
 ### Query: Get Job by ID
 
 The following logical table fulfills the query for get job by ID:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobByID.tiff)
 
+#### number of values
+
 The job_id column constitutes the partition key for this table.  The ID is a timeuuid, which will uniquely identify each job, and facilitate ordering using the ID in other queries.  Thus, no other partition or clustering columns are needed in the primary key.  The remaining columns define the data that will be returned with a job when it is retrieved by its ID.
+
+NumValues = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
+NumValues = numRows x (8 - 1 - 0) + 0
+NumValues = numRows x 7
+
+Assuming 1 job per second on avg:
+numRows/day = 60 x 60 x 24 = 86,400
+numValues/day = 86,400 x 7 = 604,800
+numValues/year = 220,752,000
+numYears = 2,000,000,000 / 220,752,000   = 9.06
+
+So this table gives us approximately 9 years of jobs without purging, which should be fine.
+
+#### table size
+
+Assuming:
+avg status size 10 chars
+avg type size 50 chars
+avg tag size 10 chars, 3 tags
+avg owner size 10 chars
+
+Table size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+Table size = (16) + (0) + numRows(16 + 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + 8(numValues)
+(16)       + numRows(16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + 8(7 x 1 row)
+Table size = 16 + (1 row)(240) + 56
+Table size = 72 + 240
+Table size = = 312  
+
+with the job_id as partition key, this gives one row per partition, which give roughly 312 bytes on avg per partition (very small partition)
 
 ### Query: Get Latest N Jobs
 
