@@ -121,7 +121,36 @@ The following table fulfills the query for get job messages by job ID:
 
 The job_id column is used as the partition key in this table, with the created_timestamp (creation time of the message, not the job) is used as an ascending clustering column to order the messages by time of creation.  The remaining column contains an individual message's text.
 
-#### number of values
+#### number of values and rows
 
-#### table size
+NumValues = numRows x (3 - 2 - 0) + 0
+NumValues = numRows x 1 = numRows
 
+numRows?
+At 1 job per second on avg
+numRows/day = 60 x 60 x 24 = 86,400
+
+numValues/day = 86,400
+numValues/year = 31,536,000
+
+numYears = 2,000,000,000 / 86,765 = 63.4
+
+We should be good.
+
+#### partition size
+
+~3 MB reasonable partition physical size limit
+
+assuming:
+avg message size 50 chars
+
+Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+Partition size = (24) + (0) + numRows(24 + 100) + 8(numValues)
+Partition size = (24)       + numRows(124) + 8(numRows)
+Partition size = 24 + numRows(132)
+
+Assuming the avg job has 10 messages, that would give:
+
+24 + 1320 = 1344
+
+with the job_id, message_created timestamp as partition key, 10 rows per partition on avg, which give roughly 1320 bytes on avg (very small partition)
