@@ -18,7 +18,7 @@ Cassandra database table design is query-oriented.  The following queries are cu
 
 The following logical table fulfills the query for get job by ID:
 
-![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalGetJobByID.tiff)
+![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobByID.tiff)
 
 The job_id column constitutes the partition key for this table.  The ID is a timeuuid, which will uniquely identify each job, and facilitate ordering using the ID in other queries.  Thus, no other partition or clustering columns are needed in the primary key.  The remaining columns define the data that will be returned with a job when it is retrieved by its ID.
 
@@ -34,7 +34,6 @@ The job_id column is used as a descending clustering column in the primary key o
 
 The following logical table fulfills the query for get job messages by job ID:
 
-![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalGetJobMessagesByJobID.tiff)
+![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobMessagesByJobID.tiff)
 
 The job_id column is used as the partition key in this table, with the created_timestamp (creation time of the message, not the job) is used as an ascending clustering column to order the messages by time of creation.  The remaining column contains an individual message's text.
-
