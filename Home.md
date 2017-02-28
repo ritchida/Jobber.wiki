@@ -8,3 +8,5 @@ Jobber requirements can be found here https://github.com/ritchida/Jobber/wiki/Jo
 The Jobber database design can be found here: https://github.com/ritchida/Jobber/wiki/Database-Design
 
 ## Service Design
+
+The Jobber service design can be found here: https://github.com/ritchida/Jobber/wiki/Service-Design
