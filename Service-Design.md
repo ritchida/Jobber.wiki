@@ -9,7 +9,7 @@ Jobber is a very simple service, supporting the following REST resources:
 
 #### Jobs
 
-The Jobs resource supports the following paths:
+The Jobs resource currently supports the following URL paths:
 
 ```
 v1/jobs
