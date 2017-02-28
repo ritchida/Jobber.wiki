@@ -55,7 +55,7 @@ numValues/year = 220,752,000
 numYears = 2,000,000,000 / 220,752,000   = 9.06
 ```
 
-So this table gives us approximately 9 years of jobs without purging, which we will assume to be fine.
+<B>This table gives us approximately 9 years of jobs without purging, which we will assume to be fine.</B>
 
 #### partition size
 
@@ -76,7 +76,7 @@ Partition size = 72 + 240
 Partition size = = 312  
 ```
 
-with the job_id as partition key, this gives one row per partition, which give roughly 312 bytes on avg per partition (very small partition)
+<B>With the job_id as partition key, this gives one row per partition, which give roughly 312 bytes on avg per partition (very small partition)</B>
 
 ### Query: Get Latest N Jobs
 
@@ -96,7 +96,7 @@ NumValues = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
 NumValues = numRows x (9 - 2 - 0) + 0
 NumValues = numRows x 7 
 
-In other words, this table will contain the same number of values, and therefore the same number of rows as the jobs_by_id table.
+<B>This table will contain the same number of values as the jobs_by_id table.</B>
 
 #### partition size
 
@@ -149,7 +149,7 @@ numValues/year = 31,536,000
 numYears = 2,000,000,000 / 86,765 = 63.4
 ```
 
-We should be good.
+<B>At ~63 years worth of job messages before hitting our number of values limit, we should be good.</B>
 
 #### partition size
 
@@ -172,4 +172,4 @@ Assuming the avg job has 10 messages, that would give:
 ```
 24 + 1320 = 1344
 ```
-with the job_id, message_created timestamp as partition key, 10 rows per partition on avg, which give roughly 1320 bytes on avg (very small partition)
+<B>1344 bytes on avg is a very small partition</B>
