@@ -132,7 +132,7 @@ The following table fulfills the query for get job messages by job ID:
 
 ![](https://github.com/ritchida/Jobber/blob/master/docs/PhysicalJobMessagesByJobID.tiff)
 
-The job_id column is used as the partition key in this table, with the created_timestamp (creation time of the message, not the job) is used as an ascending clustering column to order the messages by time of creation.  The remaining column contains an individual message's text.
+The job_id column is not enough to uniquely identify messages in this table, since multiple messages can be associated with the same job.  So the job_id is combined with the message created_timestamp in the partition key for the table.  The remaining column contains an individual message's text.
 
 #### number of values and rows
 
