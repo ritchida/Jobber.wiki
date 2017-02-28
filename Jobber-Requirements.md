@@ -48,7 +48,7 @@ In the future Jobber will support:
 
 Jobber is in an exploratory stage at this point.  Future work includes (but is not limited to):
 
-1. Support for additional queries (jobs by type, status, and tags)
+1. Support for additional queries (jobs by type, status, and tag)
 2. Hierarchical job structure (i.e., child jobs)
 3. Authentication/Authorization
 4. Logging
