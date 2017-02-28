@@ -21,13 +21,13 @@ Cassandra imposes a logical limit of 2,000,000,000 on the number of values a tab
 Num Values = numRows x (numCols - numPkeys - numStaticCols) + numStaticCols
 ```
 
-In Cassandra version 2.1 and higher, the recommended maximum partition size is ~300 MB.  The partition size of a given table is approximated by the following formula:
+In Cassandra version 2.1 and higher, the recommended maximum partition size is approximated as ~300 MB.  The partition size of a given table is approximated by the following formula:
 
 ```
 Num Bytes = (partition keys) + (static columns) + numRows((cell keys) + (cell values)) + 8(numValues)
 ```
 
-Each partition has 1 set of partition keys, and at most one set of static columns.  Each row has a cell key and values for each cell (non-key column).  The 8(numValues) at the end of the formula corresponds to an 8-byte timestamp for each value.
+Each partition has 1 set of partition keys, and at most one set of static columns.  Each row has a cell key and values for each cell (non-key column).  Cell key size is approximated using the sizeof of the primary key (partition keys + clustering keys).  The 8(numValues) at the end of the formula corresponds to an 8-byte timestamp for each value.
 
 NOTE: size of UUID = 16 bytes, size of timestamp = 8 bytes
 
@@ -105,24 +105,24 @@ Assuming the same sizes for status, type, tags, and owner:
 ```
 Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
 Partition size = (4) + (0) + numRows(20 + sizeof 3 timestamps + sizeof status + sizeof type + sizeof tags + sizeof owner) + numRows(8)
-Partition size = (16)       + numRows((16 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + (8))
-Partition size = 16 + numRows(240) + numRows(8)
-Partition size = 16 + numRows(248)   
+Partition size = (16)       + numRows((20 + 8 + 8 + 8 + 20 + 100 + 60 + 20) + (8))
+Partition size = 16 + numRows(244) + numRows(8)
+Partition size = 16 + numRows(252)   
 ```
 
 if numRows/day = 86,400
 ```
-Partition size = 16 + 21,427,200 bytes/day
-Partition size = 16 + 7,820,928,000 bytes/year
+Partition size = 16 + 21,772,800 bytes/day
+Partition size = 16 + 7,947,072,000 bytes/year
 ```
 
 ```
-7,820,928,016 bytes / 300,000,000 bytes per partition = ~26.07 buckets per year
+7,947,072,000 bytes / 300,000,000 bytes per partition = ~26.5 buckets per year
 86,400 jobs per day * 365 = 31,536,000 jobs per year
-31,536,000 jobs per year / 26.5 buckets per year = 1,209,666 jobs per bucket
+31,536,000 jobs per year / 26.5 buckets per year = 1,190,038 jobs per bucket
 ```
 
-rounding to 1,000,000 jobs per bucket gives a partition size of 248,000,016 bytes (using ~31 buckets/year).
+<B>rounding to 1,000,000 jobs per bucket gives a partition size of 252,000,016 bytes (using ~32 buckets/year).</B>
 
 CAVEAT: Still need to explore a legitimate scheme for application-managed bucketing.  Current implementation assumes bucket 0, this needs to be revised.
 
