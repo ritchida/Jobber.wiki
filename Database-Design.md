@@ -161,7 +161,7 @@ avg message size 50 chars
 ```
 
 ```
-Partition size = (sizeof of partition keys) + (sizeof static columns) + numRows((sizeof cell keys) + (sizeof cell values)) + 8(numValues)
+Partition size = (partition keys) + (static columns) + numRows((cell keys) + (cell values)) + 8(numValues)
 Partition size = (24) + (0) + numRows(24 + 100) + 8(numValues)
 Partition size = (24)       + numRows(124) + 8(numRows)
 Partition size = 24 + numRows(132)
