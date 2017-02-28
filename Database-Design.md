@@ -124,7 +124,7 @@ Partition size = 16 + 7,947,072,000 bytes/year
 
 <B>rounding to 1,000,000 jobs per bucket gives a partition size of 252,000,016 bytes (using ~32 buckets/year).</B>
 
-CAVEAT: Still need to explore a legitimate scheme for application-managed bucketing.  Current implementation assumes bucket 0, this needs to be revised.
+CAVEAT: Still need to explore a legitimate scheme for application-managed bucketing.  Current implementation assumes bucket 0, this needs to be revised.  One idea is to create a new bucket every week (one per month is probably too seldom given the above analysis, indicating we would need around 32/year to effectively limit partition sizes).
 
 ### Query: Get Messages for Job By ID
 
