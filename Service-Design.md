@@ -20,7 +20,7 @@ v1/jobs/{id}/messages
 ##### v1/jobs
 
 ###### GET
-Issuing a GET on this path is not recommended, as it will result in a complete table scan in the Cassandra database.  However, it is provided for completeness.
+Issuing a GET on this path is not recommended, as it will result in a complete table scan in the Cassandra database.  However, it is currently supported as it is useful for testing purposes.
 
 example:
 ```
