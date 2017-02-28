@@ -15,6 +15,7 @@ The Jobs resource currently supports the following URL paths:
 v1/jobs
 v1/jobs/{id}
 v1/jobs?numLatest={n}
+v1/jobs/{id}/messages
 ```
 ##### v1/jobs
 
