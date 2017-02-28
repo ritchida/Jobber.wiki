@@ -48,13 +48,14 @@ In the future Jobber will support:
 
 Jobber is in an exploratory stage at this point.  Future work includes (but is not limited to):
 
-1. Support for additional queries (jobs by type, status, and tag)
-2. Hierarchical job structure (i.e., child jobs)
-3. Authentication/Authorization
-4. Logging
-5. TLS/SSL
-6. Automated deployment (i.e., terraform/ansible)
-7. CICD
-8. Cassandra clustering
-9. Scale testing
-10. Official releases/upgrades
+* Support for additional queries (jobs by type, status, and tag)
+* Application-managed bucketing (for tables that use buckets to limit partition sizes)
+* Hierarchical job structure (i.e., child jobs)
+* Authentication/Authorization
+* Logging
+* TLS/SSL
+* Automated deployment (i.e., terraform/ansible)
+* CICD
+* Cassandra clustering
+* Scale testing
+* Official releases/upgrades
