@@ -43,3 +43,18 @@ In the future Jobber will support:
 2. Get jobs by type
 3. Get jobs by tag
 4. and potentially, get job tree by job ID
+
+## Project Status
+
+Jobber is in an exploratory stage at this point.  Future work includes (but is not limited to):
+
+1. Support for additional queries (jobs, by type, status, and tags)
+2. Hierarchical job structure (i.e., child jobs)
+3. Authentication/Authorization
+4. Logging
+5. TLS/SSL
+6. Automated deployment (i.e., terraform/ansible)
+7. CICD
+8. Cassandra clustering
+9. Scale testing
+10. Official releases/upgrades
