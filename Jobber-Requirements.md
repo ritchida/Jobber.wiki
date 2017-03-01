@@ -51,8 +51,7 @@ Jobber is in an exploratory stage at this point.  Future work includes (but is n
 * Support for additional queries (jobs by type, status, and tag)
 * Application-managed bucketing (for tables that use buckets to limit partition sizes)
 * Hierarchical job structure (i.e., child jobs)
-* Improved GoDeps support
-* Authentication/Authorization
+* Authentication/Authorization (role-based access, multi-tenancy)
 * Logging
 * TLS/SSL
 * Automated deployment (i.e., terraform/ansible)
@@ -60,3 +59,4 @@ Jobber is in an exploratory stage at this point.  Future work includes (but is n
 * Cassandra clustering
 * Scale testing
 * Official releases/upgrades
+* Improved GoDeps support
